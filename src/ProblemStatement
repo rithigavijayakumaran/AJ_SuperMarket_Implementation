@@ -1,0 +1,169 @@
+Note: Parse the input in given format, don’t change the input format. Note:
+ All data must be stored in-memory. You cannot use any external storage mech
+anisms (file, sql, etc).
+ Rajesh, the owner of AJ SuperMarket, found the sales are declining in his shop
+ and thinking of various ways to improve it. One beautiful day, he wakes up
+ with an idea of running different offers each day to increase the sales. But, his
+ current point of sale system doesn’t support this new idea.
+ Through a mutual friend, Rajesh came to know you are an excellent software
+ consultant in the town. He approached you to build his new point of sale system.
+ Rajesh is looking for a console based application, and he laid his requirement
+ as follows.
+ He will feed the inventory in the following format,
+ INVENTORY=>ProductId|ProductName|Quantity|Price-Per-Quantity
+ For example, To update the inventory of the product with the name
+ GoodDay250g having the product id 1, with 20 quantities each pricing at Rs.10,
+ he’ll do it as
+ INVENTORY=>1|GoodDay250g|20|10
+ The application should save this inventory in its memory and reply with the
+ message
+ Inventory Updated.
+ When Rajesh makes a sale to a customer, he will be sending the “SALE” com
+mand to the application
+ If the sale has multiple products, then each product sale will be separated by a
+ semicolon ;
+ SALE=>ProductId|Quantity;ProductId|Quantity
+ For example, if a customer bought the product with the id 1 of one quantity
+ and the product with the id 2 of three quantities, the SALE command would
+ look like
+ SALE=>1|1;2|3
+ In response to the SALE command, the application should print the bill details
+ in the following format
+ == Bill ==
+ Product ID- Product Name- Quantity Purchased by Customer- Product Price- Offer-Id- Net
+ Price
+ Product ID- Product Name- Quantity Purchased by Customer- Product Price- Offer-Id- Net
+ Price
+ == Total ==
+ Total Amount
+ 1
+========
+ Let’s assume Rajesh has updated his inventory as below.
+ INVENTORY=>1|GoodDay250g|20|10
+ INVENTORY=>2|GoodDay500g|10|20
+ And if a customer bought two GoodDay250g and one GoodDay500g,
+ SALE=>1|2;2|1
+ The application will print the following in response to this command.
+ == Bill ==
+ 1- GoodDay250g- 2- 10- N/A- 20
+ 2- GoodDay500g- 1- 20- N/A- 20
+ == Total ==
+ 40
+ ========
+ Note that here we are using N/A (Not Applicable) in the place of offer id as we
+ don’t have any applicable offer for this product sale. To know the inventory,
+ Rajesh will be sending the “STOCK” command in the following format.
+ STOCK=>Product ID
+ For this command, the application should respond with the below format
+ Product Name- Quantity
+ For example, if Rajesh wants to know the stock of GoodDay250g after the last
+ sale, he will get the following output.
+ STOCK=>1
+ GoodDay250g- 18
+ 2
+
+
+=======================================================
+Extension
+
+Rajesh wants to try the first offer, Buy product ‘X’ of Quantity ‘N’ of price ‘P’ and get Y%
+discount (i.e. Y% discount on N*P) and he names this offer as "BuyXMore". He would be
+feeding this offer into the application using the `NEW-OFFER` command as follows
+
+```
+NEW-OFFER=>BuyXMore|OFFER-ID|Product-ID|Minimum-Quantity|Discount-Percentage
+```
+
+For example, if Rajesh wants to give a 10% discount to a customer if he/she buys two
+quantities of "GoodDay250g", he'll instruct the application as
+
+```
+NEW-OFFER=>BuyXMore|1|1|2|10
+```
+
+With this offer, the application should print the bill like this for the given sale.
+
+```
+SALE=>1|2;2|1
+== Bill ==
+1 - GoodDay250g - 2 - 10 - 1 - 18
+2 - GoodDay500g - 1 - 20 - N/A - 20
+== Total ==
+38
+========
+```
+
+To start with, Rajesh wants to go live with this set of functionalities. Make sure you are
+keeping your door open as Rajesh has a lot of new offer ideas to add as part of this
+application shortly!
+
+Keep all the data in memory and don't use any database or file system as storage.
+
+Only one offer must be applied to a product. In case there are multiple offers for a single
+product, the application must pick the offer which gives the maximum discount value to the
+customer.
+
+**Test Cases**
+
+1
+```
+INVENTORY=>1|GoodDay250g|20|10
+Inventory updated.
+INVENTORY=>2|GoodDay500g|10|20
+Inventory updated.
+STOCK=>1
+GoodDay250g - 20
+STOCK=>2
+GoodDay500g - 10
+SALE=>1|2;2|1
+== Bill ==
+1 - GoodDay250g - 2 - 10 - N/A - 20
+2 - GoodDay500g - 1 - 20 - N/A - 20
+== Total ==
+40
+========
+```
+
+2a
+```
+STOCK=>1
+GoodDay250g - 18
+STOCK=>2
+GoodDay500g - 9
+NEW-OFFER=>BuyXMore|1|1|2|10
+Offer Added.
+SALE=>1|4;2|1
+== Bill ==
+1 - GoodDay250g - 4 - 10 - 1 - 36
+2 - GoodDay500g - 1 - 20 - N/A - 20
+== Total ==
+56
+========
+STOCK=>1
+GoodDay250g - 14
+STOCK=>2
+GoodDay500g - 8
+```
+
+2b
+```
+STOCK=>1
+GoodDay250g - 18
+STOCK=>2
+GoodDay500g - 9
+NEW-OFFER=>BuyXMore|1|1|2|10
+Offer Added.
+NEW-OFFER=>BuyXMore|2|1|4|20
+Offer Added.
+SALE=>1|4;2|1
+== Bill ==
+1 - GoodDay250g - 4 - 10 - 2 - 32
+2 - GoodDay500g - 1 - 20 - N/A - 20
+== Total ==
+52
+========
+STOCK=>1
+GoodDay250g - 14
+STOCK=>2
+GoodDay500g - 8
+```
